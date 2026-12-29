@@ -397,37 +397,42 @@ February 2017 shows growth of 109.51%, because January 2017 was very small. This
 Click **+** next to the page tab and rename the new page `Products and Customers`.
 
 ```text
-+------------------------------------------------------+
-| Products and Customers                  [Year slicer] |
-| [Customers] [Repeat Customers] [Repeat %] [AOV]       |
-| [ Top 10 categories       ] [ Top 10 states: revenue ]|
-| [ by revenue              ] [ Top 10 states: customers]|
-| Note about the data                                   |
-+------------------------------------------------------+
++--------------------------------------------------------------+
+| Products and Customers              [Year]  [Customer state] |
+| [Customers]  [Repeat customers]  [Repeat customer %]  [AOV]  |
+| [ Top 10 categories ] [ Top 10 states   ] [ Top 10 states ]  |
+| [ by revenue        ] [ by revenue      ] [ by customers  ]  |
+| Note about the data                                          |
++--------------------------------------------------------------+
 ```
 
 | Visual | Fields | X | Y | Width | Height |
 |---|---|---|---|---|---|
-| Text box | `Products and Customers` | 20 | 15 | 900 | 45 |
-| Slicer | Field: `dim_date[Year]` | 1040 | 10 | 220 | 60 |
-| Card | `Customers` | 20 | 75 | 295 | 90 |
-| Card | `Repeat Customers` | 335 | 75 | 295 | 90 |
-| Card | `Repeat Customer %` | 650 | 75 | 295 | 90 |
-| Card | `AOV` | 965 | 75 | 295 | 90 |
-| Clustered bar chart, "Top 10 categories by revenue (R$)" | Y-axis: `dim_product[category]`, X-axis: `Revenue`, Tooltips: `Revenue Share %` | 20 | 180 | 610 | 485 |
-| Clustered bar chart, "Top 10 states by revenue (R$)" | Y-axis: `dim_customer[customer_state]`, X-axis: `Revenue` | 650 | 180 | 610 | 235 |
-| Clustered bar chart, "Top 10 states by customers" | Y-axis: `dim_customer[customer_state]`, X-axis: `Customers` | 650 | 430 | 610 | 235 |
-| Text box | The note below | 20 | 675 | 1240 | 35 |
+| Text box | `Products and Customers`, with the page's question below it | 20 | 2 | 760 | 78 |
+| Slicer | Field: `dim_date[Year]` | 800 | 10 | 220 | 62 |
+| Slicer | Field: `dim_customer[customer_state]` | 1040 | 10 | 220 | 62 |
+| Card | `Customers` | 20 | 82 | 295 | 86 |
+| Card | `Repeat Customers` | 335 | 82 | 295 | 86 |
+| Card | `Repeat Customer %` | 650 | 82 | 295 | 86 |
+| Card | `AOV` | 965 | 82 | 295 | 86 |
+| Clustered bar chart, "Top 10 categories by revenue (R$)" | Y-axis: `dim_product[category]`, X-axis: `Revenue`, Tooltips: `Revenue Share %` | 20 | 180 | 402 | 498 |
+| Clustered bar chart, "Top 10 states by revenue (R$)" | Y-axis: `dim_customer[customer_state]`, X-axis: `Revenue` | 439 | 180 | 402 | 498 |
+| Clustered bar chart, "Top 10 states by customers" | Y-axis: `dim_customer[customer_state]`, X-axis: `Customers` | 858 | 180 | 402 | 498 |
+| Text box | The note below | 20 | 684 | 1240 | 30 |
 
-**Note text:** `Delivered orders only. Revenue excludes freight. A customer is a unique person.`
+**Note text:** `Delivered orders only. Revenue excludes freight. A customer is a unique person. If you pick a year, repeat customers are those who bought more than once within that year.`
+
+The three charts stand side by side at full height, so all 10 bars fit without scrolling.
 
 ### Settings
-1. **Copy the slicer** from page 1 with Ctrl+C and Ctrl+V. If asked, choose **Sync**, so the year stays the same on every page.
+1. **Slicers:** copy the year slicer from page 1 with Ctrl+C and Ctrl+V. If asked, choose **Sync**, so the year stays the same on every page. Do the same with the customer state slicer. If page 1 doesn't have one yet, add it there first.
 2. **Top 10 on each chart:** in the **Filters** pane, open the category or state field. Set **Filter type** to **Top N**, show **Top 10**, drag the chart's measure into **By value** and click **Apply filter**.
 3. **Sort each chart:** **...** > **Sort axis** > choose the measure > **Sort descending**.
 4. **Data labels:** Format visual > Visual > Data labels > **On**.
 
 **Year slicer and repeat customers:** when you choose a year, someone who bought once in 2017 and once in 2018 does not count as a repeat customer in either year. Use **All** years for the main figure.
+
+**State slicer:** when you choose one state, both state charts show only that state. This is normal.
 
 ---
 
