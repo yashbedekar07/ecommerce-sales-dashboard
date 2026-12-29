@@ -1,0 +1,31 @@
+table dim_product
+	lineageTag: 48a1363d-7275-4348-863f-39f9795bd426
+
+	column product_id
+		dataType: string
+		lineageTag: 033393f6-740e-43c6-9776-3d5ce43c31bc
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = User
+
+	column category
+		dataType: string
+		lineageTag: bea93da7-0709-455f-a78c-87e964065f96
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = User
+
+	partition dim_product = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost", "olist", [ReturnSingleDatabase=true]),
+				    View = Source{[Schema="olist", Item="dim_product"]}[Data],
+				    Types = Table.TransformColumnTypes(View, {{"product_id", type text}, {"category", type text}})
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
+

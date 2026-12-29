@@ -1,0 +1,39 @@
+table dim_seller
+	lineageTag: 22302379-b3b7-4157-973f-b6730441ce42
+
+	column seller_id
+		dataType: string
+		lineageTag: af3a65d7-30d7-42ce-989a-696d599fa8a6
+		summarizeBy: none
+		sourceColumn: seller_id
+
+		annotation SummarizationSetBy = User
+
+	column seller_city
+		dataType: string
+		lineageTag: 8f071bfc-b16a-4cf6-980f-62cb08c00ae9
+		summarizeBy: none
+		sourceColumn: seller_city
+
+		annotation SummarizationSetBy = User
+
+	column seller_state
+		dataType: string
+		lineageTag: f2cadc85-e485-4459-a414-94734401addd
+		summarizeBy: none
+		sourceColumn: seller_state
+
+		annotation SummarizationSetBy = User
+
+	partition dim_seller = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost", "olist", [ReturnSingleDatabase=true]),
+				    View = Source{[Schema="olist", Item="dim_seller"]}[Data],
+				    Types = Table.TransformColumnTypes(View, {{"seller_id", type text}, {"seller_city", type text}, {"seller_state", type text}})
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,110 @@
+table fact_items
+	lineageTag: f818a3b0-3ae8-4148-ace3-78c2c341b522
+
+	column order_id
+		dataType: string
+		lineageTag: 1d25bc82-5922-4c4f-bb08-ae52e4b5d044
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = User
+
+	column order_item_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 36782be5-f3c1-4005-a14a-b918339f73d3
+		summarizeBy: none
+		sourceColumn: order_item_id
+
+		annotation SummarizationSetBy = User
+
+	column product_id
+		dataType: string
+		lineageTag: 441312d2-36c7-4da7-99da-79f3e1fbf98b
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = User
+
+	column seller_id
+		dataType: string
+		lineageTag: f8492c00-f4ac-4759-ac56-967a7709e5ad
+		summarizeBy: none
+		sourceColumn: seller_id
+
+		annotation SummarizationSetBy = User
+
+	column customer_id
+		dataType: string
+		lineageTag: fdd18c65-d447-489a-b2a7-e644070386c9
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = User
+
+	column customer_unique_id
+		dataType: string
+		lineageTag: 0d0990e2-76d4-4522-b1b0-324fbd21b737
+		summarizeBy: none
+		sourceColumn: customer_unique_id
+
+		annotation SummarizationSetBy = User
+
+	column purchase_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 07e264ea-ec82-4099-b575-ffca0197a5bc
+		summarizeBy: none
+		sourceColumn: purchase_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column order_status
+		dataType: string
+		lineageTag: 2dfb4b7b-8336-4e0a-a207-aba6880fe8e2
+		summarizeBy: none
+		sourceColumn: order_status
+
+		annotation SummarizationSetBy = User
+
+	column price
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 12247da3-5902-4c72-aadf-8ee4727b8e89
+		summarizeBy: none
+		sourceColumn: price
+
+		annotation SummarizationSetBy = User
+
+	column freight_value
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 8bfe9816-b78f-47c8-9a46-5f8f8f3d9926
+		summarizeBy: none
+		sourceColumn: freight_value
+
+		annotation SummarizationSetBy = User
+
+	column order_review_score
+		dataType: int64
+		formatString: 0
+		lineageTag: 35875d38-30f0-4182-9ba2-958f74dcda38
+		summarizeBy: none
+		sourceColumn: order_review_score
+
+		annotation SummarizationSetBy = User
+
+	partition fact_items = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost", "olist", [ReturnSingleDatabase=true]),
+				    View = Source{[Schema="olist", Item="fact_items"]}[Data],
+				    Types = Table.TransformColumnTypes(View, {{"order_id", type text}, {"order_item_id", Int64.Type}, {"product_id", type text}, {"seller_id", type text}, {"customer_id", type text}, {"customer_unique_id", type text}, {"purchase_date", type date}, {"order_status", type text}, {"price", Currency.Type}, {"freight_value", Currency.Type}, {"order_review_score", Int64.Type}})
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
+

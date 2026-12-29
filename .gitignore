@@ -224,3 +224,7 @@ __marimo__/
 
 # Project data (download from Kaggle, never commit)
 /data/
+
+# Power BI project: local settings and a cached copy of the data
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

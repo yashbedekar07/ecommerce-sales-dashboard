@@ -1,0 +1,155 @@
+table _Measures
+	lineageTag: 2439f89f-e40c-4245-a521-efafe4e38739
+
+	/// Revenue is the total item price of delivered orders, without freight.
+	measure Revenue =
+			CALCULATE (
+			    SUM ( fact_items[price] ),
+			    fact_items[order_status] = "delivered"
+			)
+		formatString: "R$" #,0.00
+		lineageTag: 780fe551-3b9b-4ca9-b6f0-565c97c52d81
+
+	/// Orders is the number of different delivered orders.
+	measure Orders =
+			CALCULATE (
+			    DISTINCTCOUNT ( fact_items[order_id] ),
+			    fact_items[order_status] = "delivered"
+			)
+		formatString: #,0
+		lineageTag: c2207013-ded9-4bb8-b810-982af0b8df3f
+
+	/// AOV (average order value) is revenue divided by orders.
+	measure AOV = DIVIDE ( [Revenue], [Orders] )
+		formatString: "R$" #,0.00
+		lineageTag: 179aa6e6-5bf3-4fb8-a988-87a0b04c492a
+
+	/// Revenue Previous Month is the revenue of the month before, but only if that month is complete.
+	measure 'Revenue Previous Month' =
+			IF (
+			    HASONEVALUE ( dim_date[Year Month] ),
+			    CALCULATE (
+			        [Revenue],
+			        DATEADD ( dim_date[Date], -1, MONTH ),
+			        dim_date[Month Status] = "Complete"
+			    )
+			)
+		formatString: "R$" #,0.00
+		lineageTag: b7932769-4c3a-4c4b-bf2a-24ff812ebe2a
+
+	/// MoM Growth % is the percentage change in revenue from the previous month, and is blank when either month is incomplete.
+	measure 'MoM Growth %' =
+			IF (
+			    SELECTEDVALUE ( dim_date[Month Status] ) = "Complete",
+			    DIVIDE ( [Revenue] - [Revenue Previous Month], [Revenue Previous Month] )
+			)
+		formatString: 0.00%
+		lineageTag: 34e9bb2c-3034-47b3-822f-4d879988a213
+
+	/// Revenue Share % is a category's percentage of the revenue of all products.
+	measure 'Revenue Share %' = DIVIDE ( [Revenue], CALCULATE ( [Revenue], ALL ( dim_product ) ) )
+		formatString: 0.00%
+		lineageTag: c420d06d-5ae3-40e9-b14d-073981b83521
+
+	/// Customers is the number of different people with a delivered order.
+	measure Customers =
+			CALCULATE (
+			    DISTINCTCOUNT ( fact_items[customer_unique_id] ),
+			    fact_items[order_status] = "delivered"
+			)
+		formatString: #,0
+		lineageTag: 29b6a0c9-3a34-48ae-a6ee-b057757b6e93
+
+	/// Repeat Customers is the number of people with at least 2 delivered orders in the selected period.
+	measure 'Repeat Customers' =
+			COUNTROWS (
+			    FILTER ( VALUES ( fact_items[customer_unique_id] ), [Orders] >= 2 )
+			)
+		formatString: #,0
+		lineageTag: a86b1f85-72fe-48e1-a0c0-19196e308733
+
+	/// Repeat Customer % is the percentage of customers who are repeat customers.
+	measure 'Repeat Customer %' = DIVIDE ( [Repeat Customers], [Customers] )
+		formatString: 0.00%
+		lineageTag: 05ce5d84-bc57-41d3-89da-ed9486f120cc
+
+	/// Orders With Delivery Date is the number of delivered orders that have a delivery date to measure.
+	measure 'Orders With Delivery Date' =
+			CALCULATE (
+			    COUNT ( fact_orders[is_late] ),
+			    fact_orders[order_status] = "delivered"
+			)
+		formatString: #,0
+		lineageTag: f89cb2eb-91a7-4b56-b57f-93a92e8a0166
+
+	/// Late Orders is the number of delivered orders that arrived on a later date than estimated.
+	measure 'Late Orders' =
+			CALCULATE (
+			    SUM ( fact_orders[is_late] ),
+			    fact_orders[order_status] = "delivered"
+			)
+		formatString: #,0
+		lineageTag: 4be66e23-b4be-4af5-b43c-bdd2a5a4d986
+
+	/// Late Delivery % is late orders divided by delivered orders that have a delivery date.
+	measure 'Late Delivery %' = DIVIDE ( [Late Orders], [Orders With Delivery Date] )
+		formatString: 0.00%
+		lineageTag: 8100c898-22f5-49c3-bfd3-1238a6198bc9
+
+	/// Reviews is the number of delivered orders that have a review.
+	measure Reviews =
+			CALCULATE (
+			    COUNT ( fact_orders[review_score] ),
+			    fact_orders[order_status] = "delivered"
+			)
+		formatString: #,0
+		lineageTag: 0972c380-5298-4f92-905c-f144b7f25e57
+
+	/// Average Review Score is the average score, from 1 to 5, of delivered orders that have a review.
+	measure 'Average Review Score' =
+			CALCULATE (
+			    AVERAGE ( fact_orders[review_score] ),
+			    fact_orders[order_status] = "delivered"
+			)
+		formatString: 0.00
+		lineageTag: 26c5535c-d4a2-4408-9b8d-6b218503a966
+
+	/// Category Reviews is the number of reviewed delivered orders that contain the category.
+	measure 'Category Reviews' =
+			CALCULATE (
+			    COUNTX (
+			        SUMMARIZE ( fact_items, fact_items[order_id], fact_items[order_review_score] ),
+			        fact_items[order_review_score]
+			    ),
+			    fact_items[order_status] = "delivered"
+			)
+		formatString: #,0
+		lineageTag: 4af86958-2bc4-4fe4-a1c1-8dd437e5316e
+
+	/// Category Review Score is the average score of delivered orders that contain the category, counting each order once.
+	measure 'Category Review Score' =
+			CALCULATE (
+			    AVERAGEX (
+			        SUMMARIZE ( fact_items, fact_items[order_id], fact_items[order_review_score] ),
+			        fact_items[order_review_score]
+			    ),
+			    fact_items[order_status] = "delivered"
+			)
+		formatString: 0.00
+		lineageTag: 234a74d1-95c3-4116-ba43-2c0e020b1cc3
+
+	column Value
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2bbc4957-dc39-4df0-8ce8-5ebbcaaed3e6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = User
+
+	partition _Measures = calculated
+		mode: import
+		source = {1}
+

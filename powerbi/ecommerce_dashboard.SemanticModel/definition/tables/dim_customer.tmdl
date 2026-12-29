@@ -1,0 +1,47 @@
+table dim_customer
+	lineageTag: 4a4b2654-f52d-485d-a1ff-733fb7a483c7
+
+	column customer_id
+		dataType: string
+		lineageTag: 70f01c67-ca56-424a-94e6-ac8d5b1acd0a
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = User
+
+	column customer_unique_id
+		dataType: string
+		lineageTag: b88e1aac-9119-4861-9a94-8270572572f8
+		summarizeBy: none
+		sourceColumn: customer_unique_id
+
+		annotation SummarizationSetBy = User
+
+	column customer_city
+		dataType: string
+		lineageTag: a998c1d9-67fc-4293-a2b5-6ceb062aa5b5
+		summarizeBy: none
+		sourceColumn: customer_city
+
+		annotation SummarizationSetBy = User
+
+	column customer_state
+		dataType: string
+		lineageTag: a6483d0d-0ae0-451a-8fdc-160de8809c18
+		summarizeBy: none
+		sourceColumn: customer_state
+
+		annotation SummarizationSetBy = User
+
+	partition dim_customer = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost", "olist", [ReturnSingleDatabase=true]),
+				    View = Source{[Schema="olist", Item="dim_customer"]}[Data],
+				    Types = Table.TransformColumnTypes(View, {{"customer_id", type text}, {"customer_unique_id", type text}, {"customer_city", type text}, {"customer_state", type text}})
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
+

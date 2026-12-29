@@ -1,0 +1,76 @@
+table fact_orders
+	lineageTag: ded45b9f-5ee3-4f20-a5f4-86bb1204fbb7
+
+	column order_id
+		dataType: string
+		lineageTag: 9ab6eb2a-9661-474d-adb1-ef7173345e45
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = User
+
+	column customer_id
+		dataType: string
+		lineageTag: 766fddb9-e317-4373-8561-6ae71e345aa2
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = User
+
+	column purchase_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 9a15d2fb-f7f5-44d0-ae81-bb4d5dce272b
+		summarizeBy: none
+		sourceColumn: purchase_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column order_status
+		dataType: string
+		lineageTag: fdc5db32-4776-4fe5-9983-bd0b21d614b6
+		summarizeBy: none
+		sourceColumn: order_status
+
+		annotation SummarizationSetBy = User
+
+	column is_late
+		dataType: int64
+		formatString: 0
+		lineageTag: 40f6b241-9cc7-406f-a4b3-d8ca531a7102
+		summarizeBy: none
+		sourceColumn: is_late
+
+		annotation SummarizationSetBy = User
+
+	column delivery_group
+		dataType: string
+		lineageTag: 18014f45-63b2-41e1-bed2-824899c40a40
+		summarizeBy: none
+		sourceColumn: delivery_group
+
+		annotation SummarizationSetBy = User
+
+	column review_score
+		dataType: int64
+		formatString: 0
+		lineageTag: 39219eb7-a0aa-4c84-ae80-886bfb1dfa56
+		summarizeBy: none
+		sourceColumn: review_score
+
+		annotation SummarizationSetBy = User
+
+	partition fact_orders = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost", "olist", [ReturnSingleDatabase=true]),
+				    View = Source{[Schema="olist", Item="fact_orders"]}[Data],
+				    Types = Table.TransformColumnTypes(View, {{"order_id", type text}, {"customer_id", type text}, {"purchase_date", type date}, {"order_status", type text}, {"is_late", Int64.Type}, {"delivery_group", type text}, {"review_score", Int64.Type}})
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
+
