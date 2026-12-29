@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "top_states_customers",
   "position": {
-    "x": 648,
-    "y": 435,
+    "x": 858,
+    "y": 180,
     "z": 10000,
-    "height": 243,
-    "width": 612,
+    "height": 498,
+    "width": 402,
     "tabOrder": 10000
   },
   "visual": {
